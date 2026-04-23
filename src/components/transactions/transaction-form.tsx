@@ -31,7 +31,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
-import { Property, TransactionType } from '@prisma/client';
+import { Property, TransactionType } from '@/lib/types';
 import { DialogClose } from '../ui/dialog';
 import { useData } from '@/contexts/data-context';
 

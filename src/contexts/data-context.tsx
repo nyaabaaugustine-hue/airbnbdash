@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { mockBookings, mockProperties, mockTasks, mockTransactions } from '@/lib/mock-data';
-import { Property, Transaction, Task, TransactionType } from '@prisma/client';
+import { Property, Transaction, Task } from '@/lib/types';
 
 type DataContextType = {
   properties: Property[];

@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Property } from '@prisma/client';
+import { Property } from '@/lib/types';
 import {
   Dialog,
   DialogContent,

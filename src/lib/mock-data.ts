@@ -1,4 +1,4 @@
-import { Property, Transaction, Task, Booking, TransactionType, TaskStatus } from '@prisma/client';
+import { Property, Transaction, Task, Booking, TransactionType, TaskStatus } from '@/lib/types';
 import { subDays, addDays } from 'date-fns';
 
 export const mockProperties: Property[] = [

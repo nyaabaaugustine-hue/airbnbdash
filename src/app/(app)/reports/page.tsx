@@ -4,7 +4,7 @@ import { useData } from '@/contexts/data-context';
 import { ReportTable } from '@/components/reports/report-table';
 import { Button } from '@/components/ui/button';
 import { Download } from 'lucide-react';
-import { TransactionType } from '@prisma/client';
+import { TransactionType } from '@/lib/types';
 
 export default function ReportsPage() {
   const { transactions, properties } = useData();

@@ -9,7 +9,7 @@ import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/auth-context';
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
-import { TransactionType } from '@prisma/client';
+import { TransactionType } from '@/lib/types';
 import { Clock } from 'lucide-react';
 
 function getDashboardStats(transactions: any[], properties: any[]) {

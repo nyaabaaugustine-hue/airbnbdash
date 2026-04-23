@@ -12,7 +12,7 @@ import {
 import { TaskWithProperty } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { useData } from '@/contexts/data-context';
-import { TaskStatus } from '@prisma/client';
+import { TaskStatus } from '@/lib/types';
 import { Checkbox } from '../ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 
