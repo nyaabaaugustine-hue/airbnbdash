@@ -43,19 +43,14 @@ import {
                   </TableCell>
                   <TableCell>
                   <Badge
-                      variant="outline"
-                      className={cn(
-                      'font-medium',
-                      transaction.type === 'INCOME'
-                          ? 'border-green-200 bg-green-100 text-green-800 dark:border-green-900 dark:bg-green-900/40 dark:text-green-300'
-                          : 'border-red-200 bg-red-100 text-red-800 dark:border-red-900 dark:bg-red-900/40 dark:text-red-300'
-                      )}
+                      variant={transaction.type === 'INCOME' ? 'success' : 'destructive'}
+                      className='font-medium'
                   >
                       {transaction.type}
                   </Badge>
                   </TableCell>
                   <TableCell>{transaction.category}</TableCell>
-                  <TableCell className={`text-right font-medium ${transaction.type === 'INCOME' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                  <TableCell className={cn(`text-right font-medium`, transaction.type === 'INCOME' ? 'text-success' : 'text-destructive')}>
                     {formatCurrency(transaction.amount)}
                   </TableCell>
                 </TableRow>

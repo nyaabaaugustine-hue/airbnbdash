@@ -21,7 +21,7 @@ export const columns: ColumnDef<TransactionWithProperty>[] = [
     cell: ({ row }) => {
         const type = row.getValue('type') as string;
         return (
-            <Badge variant={'outline'} className={cn(type === 'INCOME' ? 'bg-green-500/20 text-green-700 border-green-500/30 dark:bg-green-500/10 dark:text-green-400 dark:border-green-500/20' : 'bg-red-500/20 text-red-700 border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20')}>
+            <Badge variant={type === 'INCOME' ? 'success' : 'destructive'} className="font-medium">
                 {type}
             </Badge>
         )
@@ -51,7 +51,15 @@ export const columns: ColumnDef<TransactionWithProperty>[] = [
           </Button>
         );
       },
-    cell: ({ row }) => formatCurrency(row.original.amount),
+    cell: ({ row }) => {
+        const type = row.original.type;
+        const amount = formatCurrency(row.original.amount);
+        return (
+            <span className={cn(type === 'INCOME' ? 'text-success' : 'text-destructive')}>
+                {type === 'INCOME' ? '+' : '-'}{amount}
+            </span>
+        )
+    },
   },
   {
     accessorKey: 'date',

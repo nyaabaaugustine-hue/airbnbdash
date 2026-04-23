@@ -7,7 +7,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import type { ReportData } from '@/lib/types';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, cn } from '@/lib/utils';
 
 interface ReportTableProps {
   data: ReportData[];
@@ -30,9 +30,9 @@ export function ReportTable({ data }: ReportTableProps) {
             data.map((row) => (
               <TableRow key={row.propertyId}>
                 <TableCell className="font-medium">{row.propertyName}</TableCell>
-                <TableCell className="text-right text-green-600 dark:text-green-400">{formatCurrency(row.totalIncome)}</TableCell>
-                <TableCell className="text-right text-red-600 dark:text-red-400">{formatCurrency(row.totalExpenses)}</TableCell>
-                <TableCell className={`text-right font-bold ${row.netProfit >= 0 ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
+                <TableCell className="text-right text-success">{formatCurrency(row.totalIncome)}</TableCell>
+                <TableCell className="text-right text-destructive">{formatCurrency(row.totalExpenses)}</TableCell>
+                <TableCell className={cn(`text-right font-bold`, row.netProfit >= 0 ? 'text-success' : 'text-destructive')}>
                     {formatCurrency(row.netProfit)}
                 </TableCell>
               </TableRow>

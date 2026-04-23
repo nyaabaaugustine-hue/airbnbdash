@@ -2,12 +2,17 @@ import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { PropertyPerformance as PropertyPerformanceType } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+
+interface PropertyPerformanceProps {
+  properties: PropertyPerformanceType[];
+}
 
 export default function PropertyPerformance({ properties }: PropertyPerformanceProps) {
     if (properties.length === 0) {
-        return <p className="text-muted-foreground text-center">No property data available.</p>;
+        return <p className="text-muted-foreground text-center pt-8">No property data available.</p>;
     }
-  const maxProfit = Math.max(...properties.map(p => p.netProfit), 0);
+  const maxProfit = Math.max(...properties.map(p => Math.abs(p.netProfit)), 0);
 
   return (
     <ScrollArea className="h-[350px]">
@@ -18,13 +23,13 @@ export default function PropertyPerformance({ properties }: PropertyPerformanceP
             <div key={property.id} className="space-y-2">
                 <div className="flex justify-between items-center">
                     <p className="font-medium">{property.name}</p>
-                    <p className={`font-semibold ${property.netProfit >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                    <p className={cn(`font-semibold`, property.netProfit >= 0 ? 'text-success' : 'text-destructive')}>
                         {formatCurrency(property.netProfit)}
                     </p>
                 </div>
                 <Progress 
-                    value={Math.max(0, progressValue)}
-                    indicatorClassName={property.netProfit >= 0 ? 'bg-green-500' : 'bg-red-500'}
+                    value={Math.abs(progressValue)}
+                    indicatorClassName={cn(property.netProfit >= 0 ? 'bg-success' : 'bg-destructive')}
                 />
             </div>
             );
