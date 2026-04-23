@@ -11,13 +11,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { TransactionWithProperty } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
-
-const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(amount);
-  };
+import { formatCurrency } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 export const columns: ColumnDef<TransactionWithProperty>[] = [
   {
@@ -26,7 +21,7 @@ export const columns: ColumnDef<TransactionWithProperty>[] = [
     cell: ({ row }) => {
         const type = row.getValue('type') as string;
         return (
-            <Badge variant={type === 'INCOME' ? 'default' : 'secondary'} className={type === 'INCOME' ? 'bg-green-500/20 text-green-700 border-green-500/30' : 'bg-red-500/20 text-red-700 border-red-500/30'}>
+            <Badge variant={'outline'} className={cn(type === 'INCOME' ? 'bg-green-500/20 text-green-700 border-green-500/30 dark:bg-green-500/10 dark:text-green-400 dark:border-green-500/20' : 'bg-red-500/20 text-red-700 border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20')}>
                 {type}
             </Badge>
         )

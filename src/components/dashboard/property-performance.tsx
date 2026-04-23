@@ -1,17 +1,7 @@
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { PropertyPerformance as PropertyPerformanceType } from '@/lib/types';
-
-interface PropertyPerformanceProps {
-  properties: PropertyPerformanceType[];
-}
-
-const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(amount);
-  };
+import { formatCurrency } from '@/lib/utils';
 
 export default function PropertyPerformance({ properties }: PropertyPerformanceProps) {
     if (properties.length === 0) {
@@ -28,11 +18,14 @@ export default function PropertyPerformance({ properties }: PropertyPerformanceP
             <div key={property.id} className="space-y-2">
                 <div className="flex justify-between items-center">
                     <p className="font-medium">{property.name}</p>
-                    <p className={`font-semibold ${property.netProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    <p className={`font-semibold ${property.netProfit >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                         {formatCurrency(property.netProfit)}
                     </p>
                 </div>
-                <Progress value={Math.max(0, progressValue)} />
+                <Progress 
+                    value={Math.max(0, progressValue)}
+                    indicatorClassName={property.netProfit >= 0 ? 'bg-green-500' : 'bg-red-500'}
+                />
             </div>
             );
         })}
