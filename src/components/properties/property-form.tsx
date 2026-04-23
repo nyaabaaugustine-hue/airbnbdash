@@ -15,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Property } from '@prisma/client';
+import { Property } from '@/lib/types';
 import { DialogClose } from '../ui/dialog';
 import { useData } from '@/contexts/data-context';
 
