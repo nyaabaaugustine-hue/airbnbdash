@@ -5,7 +5,6 @@ import { db } from '@/lib/db';
 import { auth } from '@clerk/nextjs/server';
 import { z } from 'zod';
 import { TransactionType } from '@prisma/client';
-import { suggestExpenseCategory } from '@/ai/flows/suggest-expense-category';
 
 const formSchema = z.object({
   type: z.nativeEnum(TransactionType),
@@ -56,16 +55,4 @@ export async function getTransactions() {
     orderBy: { date: 'desc' },
   });
   return transactions;
-}
-
-export async function getCategorySuggestion(transactionDescription: string) {
-    if(!transactionDescription) return null;
-    
-    try {
-        const result = await suggestExpenseCategory({ transactionDescription });
-        return result.category;
-    } catch (error) {
-        console.error('AI suggestion failed:', error);
-        return null;
-    }
 }

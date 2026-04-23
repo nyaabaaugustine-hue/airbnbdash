@@ -26,13 +26,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { CalendarIcon, Sparkles } from 'lucide-react';
+import { CalendarIcon } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Property, TransactionType } from '@prisma/client';
-import { createTransaction, getCategorySuggestion } from '@/lib/actions/transactions';
+import { createTransaction } from '@/lib/actions/transactions';
 import { useState } from 'react';
 import { DialogClose } from '../ui/dialog';
 
@@ -66,7 +66,6 @@ type TransactionFormProps = {
 
 export function TransactionForm({ properties }: TransactionFormProps) {
   const { toast } = useToast();
-  const [isSuggesting, setIsSuggesting] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -78,30 +77,6 @@ export function TransactionForm({ properties }: TransactionFormProps) {
   });
 
   const transactionType = form.watch('type');
-
-  const handleGetSuggestion = async () => {
-    const description = form.getValues('description');
-    if (!description) {
-        toast({ title: 'Please enter a description first.', variant: 'destructive' });
-        return;
-    }
-    setIsSuggesting(true);
-    try {
-      const result = await getCategorySuggestion(description);
-      if (result) {
-        form.setValue('category', result);
-        toast({ title: 'AI Suggestion', description: `Category set to "${result}".`});
-      } else {
-        toast({ title: 'AI Suggestion', description: 'Could not determine a category.', variant: 'destructive' });
-      }
-    } catch (error) {
-        console.error("Failed to get suggestion", error);
-        toast({ title: 'Error', description: 'Failed to get AI suggestion.', variant: 'destructive' });
-    } finally {
-      setIsSuggesting(false);
-    }
-  };
-
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
@@ -246,11 +221,6 @@ export function TransactionForm({ properties }: TransactionFormProps) {
                     ))}
                 </SelectContent>
               </Select>
-               {transactionType === 'EXPENSE' && (
-                <Button type="button" size="icon" variant="outline" onClick={handleGetSuggestion} disabled={isSuggesting}>
-                    {isSuggesting ? <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-900"></div> : <Sparkles className="h-4 w-4" />}
-                </Button>
-               )}
               </div>
               <FormMessage />
             </FormItem>
