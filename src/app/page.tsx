@@ -1,10 +1,10 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, BarChart, Home, DollarSign } from 'lucide-react';
+import { LineChart, Home, DollarSign } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
-export default function Home() {
+export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen">
       <header className="px-4 lg:px-6 h-16 flex items-center bg-background shadow-sm">
@@ -51,7 +51,6 @@ export default function Home() {
                 width="600"
                 height="400"
                 alt="Hero"
-                data-ai-hint="dashboard laptop"
                 className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
               />
             </div>
@@ -81,11 +80,11 @@ export default function Home() {
                     <DollarSign className="h-10 w-10 text-primary" />
                 </div>
                 <h3 className="text-lg font-bold">Transaction Tracking</h3>
-                <p className="text-sm text-muted-foreground">Log every income and expense with our simple interface and AI-powered categorization.</p>
+                <p className="text-sm text-muted-foreground">Log every income and expense with our simple interface.</p>
               </div>
                <div className="grid gap-1 text-center">
                 <div className="flex justify-center items-center">
-                    <BarChart className="h-10 w-10 text-primary" />
+                    <LineChart className="h-10 w-10 text-primary" />
                 </div>
                 <h3 className="text-lg font-bold">Financial Analytics</h3>
                 <p className="text-sm text-muted-foreground">Visualize your financial health with powerful charts and reports.</p>
