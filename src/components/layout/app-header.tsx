@@ -2,20 +2,18 @@
 
 import Link from 'next/link';
 import {
-  Bell,
   Home,
-  LineChart,
   Package,
-  Package2,
-  ShoppingCart,
-  Users,
   PanelLeft,
   DollarSign,
-  FileText
+  FileText,
+  ClipboardList,
+  LogOut
 } from 'lucide-react';
-import { UserButton } from '@clerk/nextjs';
+import { useAuth } from '@/contexts/auth-context';
 
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,9 +22,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+
 
 export default function AppHeader() {
+  const { user, logout } = useAuth();
+
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-background px-4 lg:h-[60px] lg:px-6">
       <Sheet>
@@ -63,15 +64,22 @@ export default function AppHeader() {
               href="/transactions"
               className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
             >
-              <ShoppingCart className="h-5 w-5" />
+              <DollarSign className="h-5 w-5" />
               Transactions
             </Link>
             <Link
-              href="/reports"
+              href="/revenue"
               className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
             >
               <FileText className="h-5 w-5" />
-              Reports
+              Revenue
+            </Link>
+             <Link
+              href="/tasks"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <ClipboardList className="h-5 w-5" />
+              Tasks
             </Link>
           </nav>
         </SheetContent>
@@ -79,7 +87,28 @@ export default function AppHeader() {
       <div className="w-full flex-1">
         {/* Can add search bar here if needed */}
       </div>
-      <UserButton afterSignOutUrl="/" />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary" size="icon" className="rounded-full">
+            <Avatar>
+              <AvatarImage src={`https://avatar.vercel.sh/${user?.username}.png`} alt={user?.username} />
+              <AvatarFallback>{user?.username?.charAt(0).toUpperCase()}</AvatarFallback>
+            </Avatar>
+            <span className="sr-only">Toggle user menu</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>My Account</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem disabled>Settings</DropdownMenuItem>
+          <DropdownMenuItem disabled>Support</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={logout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
   );
 }

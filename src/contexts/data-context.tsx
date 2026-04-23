@@ -1,0 +1,139 @@
+'use client';
+
+import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { mockBookings, mockProperties, mockTasks, mockTransactions } from '@/lib/mock-data';
+import { Property, Transaction, Task, TransactionType } from '@prisma/client';
+
+type DataContextType = {
+  properties: Property[];
+  transactions: any[]; // Using any to avoid conflict with local type
+  tasks: any[];
+  bookings: any[];
+  addProperty: (property: Omit<Property, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
+  updateProperty: (id: string, data: Partial<Property>) => void;
+  deleteProperty: (id: string) => void;
+  addTransaction: (transaction: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
+  deleteTransaction: (id: string) => void;
+  updateTask: (id: string, data: Partial<Task>) => void;
+};
+
+const DataContext = createContext<DataContextType | undefined>(undefined);
+
+// Custom hook for localStorage
+function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T) => void] {
+  const [storedValue, setStoredValue] = useState<T>(() => {
+    if (typeof window === 'undefined') {
+      return initialValue;
+    }
+    try {
+      const item = window.localStorage.getItem(key);
+      return item ? JSON.parse(item) : initialValue;
+    } catch (error) {
+      console.error(error);
+      return initialValue;
+    }
+  });
+
+  const setValue = (value: T) => {
+    try {
+      const valueToStore = value instanceof Function ? value(storedValue) : value;
+      setStoredValue(valueToStore);
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem(key, JSON.stringify(valueToStore));
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  return [storedValue, setValue];
+}
+
+export function DataProvider({ children }: { children: ReactNode }) {
+  const [properties, setProperties] = useLocalStorage<Property[]>('properties', []);
+  const [transactions, setTransactions] = useLocalStorage<Transaction[]>('transactions', []);
+  const [tasks, setTasks] = useLocalStorage<Task[]>('tasks', []);
+  const [bookings, setBookings] = useLocalStorage<any[]>('bookings', []);
+  const [isInitialized, setIsInitialized] = useLocalStorage('db_initialized', false);
+
+
+  useEffect(() => {
+    if (!isInitialized) {
+      setProperties(mockProperties);
+      setTransactions(mockTransactions);
+      setTasks(mockTasks);
+      setBookings(mockBookings);
+      setIsInitialized(true);
+    }
+  }, [isInitialized, setProperties, setTransactions, setTasks, setBookings, setIsInitialized]);
+
+  const addProperty = (propertyData: Omit<Property, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => {
+    const newProperty: Property = {
+      ...propertyData,
+      id: crypto.randomUUID(),
+      userId: 'mock-user-id',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    setProperties([...properties, newProperty]);
+  };
+  
+  const updateProperty = (id: string, data: Partial<Property>) => {
+    setProperties(
+      properties.map((p) => (p.id === id ? { ...p, ...data, updatedAt: new Date() } : p))
+    );
+  };
+  
+  const deleteProperty = (id: string) => {
+    setProperties(properties.filter((p) => p.id !== id));
+    // Also delete associated transactions, tasks, etc.
+    setTransactions(transactions.filter(t => t.propertyId !== id));
+    setTasks(tasks.filter(t => t.propertyId !== id));
+    setBookings(bookings.filter(b => b.propertyId !== id));
+  };
+  
+  const addTransaction = (transactionData: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => {
+    const newTransaction: Transaction = {
+      ...transactionData,
+      id: crypto.randomUUID(),
+      userId: 'mock-user-id',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    setTransactions([newTransaction, ...transactions]);
+  };
+  
+  const deleteTransaction = (id: string) => {
+    setTransactions(transactions.filter((t) => t.id !== id));
+  };
+  
+  const updateTask = (id: string, data: Partial<Task>) => {
+    setTasks(
+      tasks.map((t) => (t.id === id ? { ...t, ...data, updatedAt: new Date() } : t))
+    );
+  };
+  
+
+  const value = {
+    properties,
+    transactions: transactions.map(t => ({...t, property: properties.find(p => p.id === t.propertyId)})),
+    tasks: tasks.map(t => ({...t, property: properties.find(p => p.id === t.propertyId)})),
+    bookings,
+    addProperty,
+    updateProperty,
+    deleteProperty,
+    addTransaction,
+    deleteTransaction,
+    updateTask,
+  };
+
+  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
+}
+
+export function useData() {
+  const context = useContext(DataContext);
+  if (context === undefined) {
+    throw new Error('useData must be used within a DataProvider');
+  }
+  return context;
+}

@@ -32,9 +32,8 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { Property, TransactionType } from '@prisma/client';
-import { createTransaction } from '@/lib/actions/transactions';
-import { useState } from 'react';
 import { DialogClose } from '../ui/dialog';
+import { useData } from '@/contexts/data-context';
 
 const formSchema = z.object({
   type: z.nativeEnum(TransactionType),
@@ -62,10 +61,13 @@ const expenseCategories = [
 
 type TransactionFormProps = {
   properties: Property[];
+  onFinished?: () => void;
 };
 
-export function TransactionForm({ properties }: TransactionFormProps) {
+export function TransactionForm({ properties, onFinished }: TransactionFormProps) {
   const { toast } = useToast();
+  const { addTransaction } = useData();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -73,19 +75,21 @@ export function TransactionForm({ properties }: TransactionFormProps) {
         amount: 0.00,
         date: new Date(),
         description: '',
+        category: '',
+        propertyId: '',
     },
   });
 
   const transactionType = form.watch('type');
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = (values: z.infer<typeof formSchema>) => {
     try {
-        await createTransaction(values);
+        addTransaction(values);
         toast({
             title: 'Success',
             description: 'Transaction created successfully.',
         });
-        form.reset();
+        if (onFinished) onFinished();
     } catch (error) {
         toast({
             title: 'Error',

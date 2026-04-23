@@ -14,10 +14,10 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { createProperty, updateProperty } from '@/lib/actions/properties';
 import { useToast } from '@/hooks/use-toast';
 import { Property } from '@prisma/client';
 import { DialogClose } from '../ui/dialog';
+import { useData } from '@/contexts/data-context';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -32,6 +32,7 @@ type PropertyFormProps = {
 
 export function PropertyForm({ property, onFinished }: PropertyFormProps) {
   const { toast } = useToast();
+  const { addProperty, updateProperty } = useData();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -41,22 +42,21 @@ export function PropertyForm({ property, onFinished }: PropertyFormProps) {
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = (values: z.infer<typeof formSchema>) => {
     try {
         if(property) {
-            await updateProperty(property.id, values);
+            updateProperty(property.id, values);
             toast({
                 title: 'Success',
                 description: 'Property updated successfully.',
             });
         } else {
-            await createProperty(values);
+            addProperty(values);
             toast({
                 title: 'Success',
                 description: 'Property created successfully.',
             });
         }
-        form.reset();
         if(onFinished) onFinished();
 
     } catch (error) {
@@ -78,7 +78,7 @@ export function PropertyForm({ property, onFinished }: PropertyFormProps) {
             <FormItem>
               <FormLabel>Name</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. Beach House" {...field} />
+                <Input placeholder="e.g. East Legon Luxury Apartment" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -91,7 +91,7 @@ export function PropertyForm({ property, onFinished }: PropertyFormProps) {
             <FormItem>
               <FormLabel>Location</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. Miami, FL" {...field} />
+                <Input placeholder="e.g. Accra, Ghana" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

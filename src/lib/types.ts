@@ -1,4 +1,4 @@
-import { Property, Transaction } from '@prisma/client';
+import { Property, Transaction, Task } from '@prisma/client';
 
 export type TransactionWithProperty = Transaction & { property: Property };
 
@@ -21,3 +21,13 @@ export type ReportData = {
     totalExpenses: number;
     netProfit: number;
 };
+
+export type Booking = {
+    id: string;
+    propertyId: string;
+    guestName: string;
+    checkIn: string;
+    checkOut: string;
+}
+
+export type TaskWithProperty = Task & { property: Property };

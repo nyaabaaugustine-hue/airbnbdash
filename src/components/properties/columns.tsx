@@ -19,12 +19,13 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { PropertyForm } from './property-form';
-import { deleteProperty } from '@/lib/actions/properties';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
+import { useData } from '@/contexts/data-context';
 
 const ActionsCell = ({ property }: { property: Property }) => {
     const { toast } = useToast();
+    const { deleteProperty } = useData();
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     
     const handleDelete = async () => {
@@ -33,7 +34,7 @@ const ActionsCell = ({ property }: { property: Property }) => {
         }
 
         try {
-            await deleteProperty(property.id);
+            deleteProperty(property.id);
             toast({
                 title: 'Success',
                 description: 'Property deleted successfully.',

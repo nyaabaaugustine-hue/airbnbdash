@@ -1,5 +1,5 @@
-import { getTransactions } from '@/lib/actions/transactions';
-import { getProperties } from '@/lib/actions/properties';
+'use client';
+import { useData } from '@/contexts/data-context';
 import { columns } from '@/components/transactions/columns';
 import { DataTable } from '@/components/transactions/data-table';
 import { TransactionForm } from '@/components/transactions/transaction-form';
@@ -13,19 +13,17 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { PlusCircle } from 'lucide-react';
-import type { Property } from '@prisma/client';
+import { useState } from 'react';
 
-export default async function TransactionsPage() {
-  const [transactions, properties] = await Promise.all([
-    getTransactions(),
-    getProperties(),
-  ]);
+export default function TransactionsPage() {
+  const { transactions, properties } = useData();
+  const [dialogOpen, setDialogOpen] = useState(false);
 
   return (
     <div>
       <div className="flex items-center justify-between space-y-2 mb-4">
         <h2 className="text-3xl font-bold tracking-tight">Transactions</h2>
-        <Dialog>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button>
               <PlusCircle className="mr-2 h-4 w-4" /> Add Transaction
@@ -38,11 +36,11 @@ export default async function TransactionsPage() {
                 Record a new income or expense.
               </DialogDescription>
             </DialogHeader>
-            <TransactionForm properties={properties as Property[]} />
+            <TransactionForm properties={properties} onFinished={() => setDialogOpen(false)} />
           </DialogContent>
         </Dialog>
       </div>
-      <DataTable columns={columns} data={transactions} properties={properties as Property[]} />
+      <DataTable columns={columns} data={transactions} properties={properties} />
     </div>
   );
 }

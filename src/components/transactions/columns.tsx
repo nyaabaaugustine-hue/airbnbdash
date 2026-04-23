@@ -13,6 +13,8 @@ import { TransactionWithProperty } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { formatCurrency } from '@/lib/utils';
 import { cn } from '@/lib/utils';
+import { useData } from '@/contexts/data-context';
+import { useToast } from '@/hooks/use-toast';
 
 export const columns: ColumnDef<TransactionWithProperty>[] = [
   {
@@ -55,7 +57,7 @@ export const columns: ColumnDef<TransactionWithProperty>[] = [
         const type = row.original.type;
         const amount = formatCurrency(row.original.amount);
         return (
-            <span className={cn(type === 'INCOME' ? 'text-success' : 'text-destructive')}>
+            <span className={cn('font-medium', type === 'INCOME' ? 'text-success' : 'text-destructive')}>
                 {type === 'INCOME' ? '+' : '-'}{amount}
             </span>
         )
@@ -73,7 +75,28 @@ export const columns: ColumnDef<TransactionWithProperty>[] = [
   {
     id: 'actions',
     cell: ({ row }) => {
-      // Actions like edit/delete can be added here
+      const { deleteTransaction } = useData();
+      const { toast } = useToast();
+
+      const handleDelete = () => {
+        if (!confirm('Are you sure you want to delete this transaction?')) {
+            return;
+        }
+        try {
+            deleteTransaction(row.original.id);
+            toast({
+                title: 'Success',
+                description: 'Transaction deleted successfully.',
+            });
+        } catch (error) {
+            toast({
+                title: 'Error',
+                description: 'Failed to delete transaction.',
+                variant: 'destructive',
+            });
+        }
+      }
+
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -83,10 +106,10 @@ export const columns: ColumnDef<TransactionWithProperty>[] = [
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem>
+            <DropdownMenuItem disabled>
               <Pencil className="mr-2 h-4 w-4" /> Edit
             </DropdownMenuItem>
-            <DropdownMenuItem className="text-red-500">
+            <DropdownMenuItem onClick={handleDelete} className="text-red-500">
               <Trash2 className="mr-2 h-4 w-4" /> Delete
             </DropdownMenuItem>
           </DropdownMenuContent>

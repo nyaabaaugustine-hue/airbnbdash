@@ -2,15 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { DollarSign, Home, Package, ShoppingCart, FileText } from 'lucide-react';
+import { DollarSign, Home, Package, FileText, Landmark, ClipboardList } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Badge } from '@/components/ui/badge';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
   { href: '/properties', icon: Package, label: 'Properties' },
-  { href: '/transactions', icon: ShoppingCart, label: 'Transactions' },
-  { href: '/reports', icon: FileText, label: 'Reports' },
+  { href: '/transactions', icon: DollarSign, label: 'Transactions' },
+  { href: '/revenue', icon: FileText, label: 'Revenue' },
+  { href: '/tasks', icon: ClipboardList, label: 'Tasks' },
 ];
 
 export default function AppSidebar() {
@@ -21,7 +21,7 @@ export default function AppSidebar() {
       <div className="flex h-full max-h-screen flex-col gap-2">
         <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
           <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-            <DollarSign className="h-6 w-6 text-primary" />
+            <Landmark className="h-6 w-6 text-primary" />
             <span className="">StayLedger</span>
           </Link>
         </div>

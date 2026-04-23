@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LineChart, Home, DollarSign } from 'lucide-react';
+import { LineChart, Home, DollarSign, PieChart, TrendingUp, Landmark, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -9,18 +9,18 @@ export default function HomePage() {
     <div className="flex flex-col min-h-screen">
       <header className="px-4 lg:px-6 h-16 flex items-center bg-background shadow-sm">
         <Link href="#" className="flex items-center justify-center">
-          <DollarSign className="h-6 w-6 text-primary" />
+          <Landmark className="h-6 w-6 text-primary" />
           <span className="ml-2 text-lg font-bold">StayLedger</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
           <Link
-            href="/dashboard"
+            href="/login"
             className="text-sm font-medium hover:underline underline-offset-4"
           >
             Dashboard
           </Link>
           <Button asChild>
-            <Link href="/sign-up">Get Started</Link>
+            <Link href="/login">Get Started</Link>
           </Button>
         </nav>
       </header>
@@ -39,10 +39,10 @@ export default function HomePage() {
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
                   <Button asChild size="lg">
-                    <Link href="/sign-up">Sign Up for Free</Link>
+                    <Link href="/login">Sign Up for Free</Link>
                   </Button>
                   <Button asChild variant="outline" size="lg">
-                     <Link href="/sign-in">Login</Link>
+                     <Link href="/login">Login</Link>
                   </Button>
                 </div>
               </div>
