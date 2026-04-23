@@ -2,18 +2,22 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { mockBookings, mockProperties, mockTasks, mockTransactions } from '@/lib/mock-data';
-import { Property, Transaction, Task, Booking } from '@/lib/types';
+import { Property, Transaction, Task, Booking, BookingWithProperty } from '@/lib/types';
+import { getBookingStatus } from '@/lib/utils';
 
 type DataContextType = {
   properties: Property[];
   transactions: any[]; // Using any to avoid conflict with local type
   tasks: any[];
-  bookings: any[];
+  bookings: BookingWithProperty[];
   addProperty: (property: Omit<Property, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
   updateProperty: (id: string, data: Partial<Property>) => void;
   deleteProperty: (id: string) => void;
   addTransaction: (transaction: Omit<Transaction, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
   deleteTransaction: (id: string) => void;
+  addBooking: (booking: Omit<Booking, 'id'>) => void;
+  updateBooking: (id: string, data: Partial<Omit<Booking, 'id'>>) => void;
+  deleteBooking: (id: string) => void;
   updateTask: (id: string, data: Partial<Task>) => void;
 };
 
@@ -21,22 +25,19 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 
 // Custom hook for localStorage
 function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
-  const [storedValue, setStoredValue] = useState<T>(initialValue);
-
-  useEffect(() => {
-    // This effect runs only on the client, after hydration
+  const [storedValue, setStoredValue] = useState<T>(() => {
+    // This part runs only once on component mount on the client
     if (typeof window === 'undefined') {
-        return;
+      return initialValue;
     }
     try {
-        const item = window.localStorage.getItem(key);
-        if (item) {
-            setStoredValue(JSON.parse(item));
-        }
+      const item = window.localStorage.getItem(key);
+      return item ? JSON.parse(item) : initialValue;
     } catch (error) {
-        console.log(error);
+      console.log(error);
+      return initialValue;
     }
-  }, [key]);
+  });
 
   const setValue = (value: T | ((val: T) => T)) => {
     try {
@@ -51,6 +52,21 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
     }
   };
 
+  useEffect(() => {
+    // This effect ensures that if the localStorage is updated from another tab,
+    // the current tab's state is also updated.
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === key && e.newValue) {
+        setStoredValue(JSON.parse(e.newValue));
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, [key]);
+
+
   return [storedValue, setValue];
 }
 
@@ -58,7 +74,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [properties, setProperties] = useLocalStorage<Property[]>('properties', []);
   const [transactions, setTransactions] = useLocalStorage<Transaction[]>('transactions', []);
   const [tasks, setTasks] = useLocalStorage<Task[]>('tasks', []);
-  const [bookings, setBookings] = useLocalStorage<any[]>('bookings', []);
+  const [bookings, setBookings] = useLocalStorage<Booking[]>('bookings', []);
   const [isInitialized, setIsInitialized] = useLocalStorage('db_initialized', false);
 
 
@@ -111,6 +127,24 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const deleteTransaction = (id: string) => {
     setTransactions(transactions.filter((t) => t.id !== id));
   };
+
+  const addBooking = (bookingData: Omit<Booking, 'id'>) => {
+    const newBooking: Booking = {
+        ...bookingData,
+        id: crypto.randomUUID(),
+    };
+    setBookings([newBooking, ...bookings]);
+  };
+
+  const updateBooking = (id: string, data: Partial<Omit<Booking, 'id'>>) => {
+      setBookings(
+          bookings.map((b) => (b.id === id ? { ...b, ...data } : b))
+      );
+  };
+
+  const deleteBooking = (id: string) => {
+      setBookings(bookings.filter((b) => b.id !== id));
+  };
   
   const updateTask = (id: string, data: Partial<Task>) => {
     setTasks(
@@ -123,12 +157,19 @@ export function DataProvider({ children }: { children: ReactNode }) {
     properties,
     transactions: transactions.map(t => ({...t, property: properties.find(p => p.id === t.propertyId)})),
     tasks: tasks.map(t => ({...t, property: properties.find(p => p.id === t.propertyId)})),
-    bookings,
+    bookings: bookings.map(b => ({
+      ...b,
+      status: b.status || getBookingStatus(b), // Recalculate status or use stored one
+      property: properties.find(p => p.id === b.propertyId)
+    })).sort((a,b) => new Date(b.checkIn).getTime() - new Date(a.checkIn).getTime()),
     addProperty,
     updateProperty,
     deleteProperty,
     addTransaction,
     deleteTransaction,
+    addBooking,
+    updateBooking,
+    deleteBooking,
     updateTask,
   };
 

@@ -2,14 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { DollarSign, Home, Package, FileText, Landmark, ClipboardList } from 'lucide-react';
+import { DollarSign, Home, Package, FileText, Landmark, ClipboardList, CalendarDays } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/dashboard', icon: Home, label: 'Dashboard' },
   { href: '/properties', icon: Package, label: 'Properties' },
+  { href: '/bookings', icon: CalendarDays, label: 'Bookings' },
   { href: '/transactions', icon: DollarSign, label: 'Transactions' },
-  { href: '/revenue', icon: FileText, label: 'Revenue' },
+  { href: '/reports', icon: FileText, label: 'Reports' },
   { href: '/tasks', icon: ClipboardList, label: 'Tasks' },
 ];
 

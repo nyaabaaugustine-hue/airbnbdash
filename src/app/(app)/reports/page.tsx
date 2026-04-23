@@ -34,7 +34,7 @@ export default function ReportsPage() {
   return (
     <div>
       <div className="flex items-center justify-between space-y-2 mb-4">
-        <h2 className="text-3xl font-bold tracking-tight">Revenue</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Reports</h2>
         <Button disabled>
             <Download className="mr-2 h-4 w-4" /> Export to CSV
         </Button>

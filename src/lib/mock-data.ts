@@ -1,4 +1,4 @@
-import { Property, Transaction, Task, Booking, TransactionType, TaskStatus, PropertyType, Amenity } from '@/lib/types';
+import { Property, Transaction, Task, Booking, TransactionType, TaskStatus, PropertyType, BookingStatus } from '@/lib/types';
 import { subDays, addDays } from 'date-fns';
 
 export const mockProperties: Property[] = [
@@ -125,6 +125,7 @@ export const mockBookings: Booking[] = [
         guestName: 'Alice Johnson',
         checkIn: subDays(new Date(), 5).toISOString(),
         checkOut: new Date().toISOString(),
+        status: BookingStatus.ACTIVE,
     },
     {
         id: 'book2',
@@ -132,6 +133,7 @@ export const mockBookings: Booking[] = [
         guestName: 'Bob Williams',
         checkIn: addDays(new Date(), 2).toISOString(),
         checkOut: addDays(new Date(), 7).toISOString(),
+        status: BookingStatus.UPCOMING,
     },
     {
         id: 'book3',
@@ -139,7 +141,24 @@ export const mockBookings: Booking[] = [
         guestName: 'Charlie Brown',
         checkIn: addDays(new Date(), 10).toISOString(),
         checkOut: addDays(new Date(), 14).toISOString(),
+        status: BookingStatus.UPCOMING,
     },
+     {
+        id: 'book4',
+        propertyId: 'prop1',
+        guestName: 'Diana Prince',
+        checkIn: subDays(new Date(), 20).toISOString(),
+        checkOut: subDays(new Date(), 15).toISOString(),
+        status: BookingStatus.COMPLETED,
+    },
+    {
+        id: 'book5',
+        propertyId: 'prop3',
+        guestName: 'Eve Adams',
+        checkIn: subDays(new Date(), 30).toISOString(),
+        checkOut: subDays(new Date(), 25).toISOString(),
+        status: BookingStatus.CANCELED,
+    }
 ];
 
 export const mockTasks: Task[] = [

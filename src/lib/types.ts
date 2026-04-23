@@ -16,6 +16,13 @@ export enum PropertyType {
   STUDIO = 'STUDIO',
 }
 
+export enum BookingStatus {
+    UPCOMING = 'UPCOMING',
+    ACTIVE = 'ACTIVE',
+    COMPLETED = 'COMPLETED',
+    CANCELED = 'CANCELED',
+}
+
 export const amenityOptions = [
     'Wi-Fi',
     'Pool',
@@ -75,12 +82,15 @@ export type Booking = {
   guestName: string;
   checkIn: string;
   checkOut: string;
+  status: BookingStatus;
 };
 
 // Extended types for client-side use
 export type TransactionWithProperty = Transaction & { property: Property };
 
 export type TaskWithProperty = Task & { property: Property };
+
+export type BookingWithProperty = Booking & { property?: Property };
 
 export type MonthlyPerformance = {
     month: string;
