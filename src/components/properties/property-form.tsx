@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -15,14 +16,22 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Property } from '@/lib/types';
+import { Property, PropertyType, amenityOptions, Amenity } from '@/lib/types';
 import { DialogClose } from '../ui/dialog';
 import { useData } from '@/contexts/data-context';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Checkbox } from '../ui/checkbox';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   location: z.string().min(2, 'Location must be at least 2 characters.'),
-  description: z.string().optional(),
+  propertyType: z.nativeEnum(PropertyType),
+  bedrooms: z.coerce.number().min(1, 'Must have at least 1 bedroom.'),
+  bathrooms: z.coerce.number().min(1, 'Must have at least 1 bathroom.'),
+  amenities: z.array(z.string()).refine((value) => value.some((item) => item), {
+    message: 'You have to select at least one amenity.',
+  }),
+  notes: z.string().optional(),
 });
 
 type PropertyFormProps = {
@@ -38,20 +47,30 @@ export function PropertyForm({ property, onFinished }: PropertyFormProps) {
     defaultValues: {
       name: property?.name || '',
       location: property?.location || '',
-      description: property?.description || '',
+      propertyType: property?.propertyType || PropertyType.APARTMENT,
+      bedrooms: property?.bedrooms || 1,
+      bathrooms: property?.bathrooms || 1,
+      amenities: property?.amenities || [],
+      notes: property?.notes || '',
     },
   });
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
     try {
         if(property) {
-            updateProperty(property.id, values);
+            updateProperty(property.id, {
+                ...values,
+                amenities: values.amenities as Amenity[],
+            });
             toast({
                 title: 'Success',
                 description: 'Property updated successfully.',
             });
         } else {
-            addProperty(values);
+            addProperty({
+                ...values,
+                amenities: values.amenities as Amenity[],
+            });
             toast({
                 title: 'Success',
                 description: 'Property created successfully.',
@@ -70,7 +89,7 @@ export function PropertyForm({ property, onFinished }: PropertyFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <FormField
           control={form.control}
           name="name"
@@ -97,14 +116,114 @@ export function PropertyForm({ property, onFinished }: PropertyFormProps) {
             </FormItem>
           )}
         />
+        <div className="grid grid-cols-3 gap-4">
+            <FormField
+            control={form.control}
+            name="propertyType"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Type</FormLabel>
+                 <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select a type" />
+                    </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                        {Object.values(PropertyType).map((type) => (
+                            <SelectItem key={type} value={type}>{type.charAt(0) + type.slice(1).toLowerCase()}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+            control={form.control}
+            name="bedrooms"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Bedrooms</FormLabel>
+                <FormControl>
+                    <Input type="number" min="1" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+            control={form.control}
+            name="bathrooms"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Bathrooms</FormLabel>
+                <FormControl>
+                    <Input type="number" min="1" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+        </div>
+         <FormField
+          control={form.control}
+          name="amenities"
+          render={() => (
+            <FormItem>
+              <div className="mb-4">
+                <FormLabel className="text-base">Amenities</FormLabel>
+                <FormDescription>
+                  Select the amenities available at this property.
+                </FormDescription>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {amenityOptions.map((item) => (
+                <FormField
+                  key={item}
+                  control={form.control}
+                  name="amenities"
+                  render={({ field }) => {
+                    return (
+                      <FormItem
+                        key={item}
+                        className="flex flex-row items-start space-x-3 space-y-0"
+                      >
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value?.includes(item)}
+                            onCheckedChange={(checked) => {
+                              return checked
+                                ? field.onChange([...field.value, item])
+                                : field.onChange(
+                                    field.value?.filter(
+                                      (value) => value !== item
+                                    )
+                                  )
+                            }}
+                          />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          {item}
+                        </FormLabel>
+                      </FormItem>
+                    )
+                  }}
+                />
+              ))}
+              </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <FormField
           control={form.control}
-          name="description"
+          name="notes"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel>Notes</FormLabel>
               <FormControl>
-                <Textarea placeholder="A short description of the property..." {...field} />
+                <Textarea placeholder="Private notes about the property..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

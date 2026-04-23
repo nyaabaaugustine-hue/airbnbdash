@@ -1,4 +1,4 @@
-import { Property, Transaction, Task, Booking, TransactionType, TaskStatus } from '@/lib/types';
+import { Property, Transaction, Task, Booking, TransactionType, TaskStatus, PropertyType, Amenity } from '@/lib/types';
 import { subDays, addDays } from 'date-fns';
 
 export const mockProperties: Property[] = [
@@ -6,28 +6,40 @@ export const mockProperties: Property[] = [
     id: 'prop1',
     name: 'East Legon Luxury Apartment',
     location: 'Accra, Ghana',
-    description: 'A stunning apartment in the heart of East Legon, perfect for business and leisure.',
+    notes: 'A stunning apartment in the heart of East Legon, perfect for business and leisure. Gate code is 1234.',
     userId: 'user1',
     createdAt: subDays(new Date(), 90),
     updatedAt: subDays(new Date(), 90),
+    propertyType: PropertyType.APARTMENT,
+    bedrooms: 3,
+    bathrooms: 2,
+    amenities: ['Wi-Fi', 'Pool', 'Kitchen', 'Air conditioning']
   },
   {
     id: 'prop2',
     name: 'Osu Studio Stay',
     location: 'Accra, Ghana',
-    description: 'Vibrant and modern studio in the lively Osu neighborhood.',
+    notes: 'Vibrant and modern studio in the lively Osu neighborhood. Parking is on the street.',
     userId: 'user1',
     createdAt: subDays(new Date(), 120),
     updatedAt: subDays(new Date(), 60),
+    propertyType: PropertyType.STUDIO,
+    bedrooms: 1,
+    bathrooms: 1,
+    amenities: ['Wi-Fi', 'Kitchen', 'Air conditioning', 'TV']
   },
   {
     id: 'prop3',
     name: 'Airport Hills Villa',
     location: 'Accra, Ghana',
-    description: 'An exclusive villa with a private pool, close to the airport.',
+    notes: 'An exclusive villa with a private pool, close to the airport. Gardener comes on Tuesdays.',
     userId: 'user1',
     createdAt: subDays(new Date(), 200),
     updatedAt: subDays(new Date(), 10),
+    propertyType: PropertyType.VILLA,
+    bedrooms: 5,
+    bathrooms: 4,
+    amenities: ['Wi-Fi', 'Pool', 'Kitchen', 'Free parking', 'Air conditioning', 'TV', 'Balcony']
   },
 ];
 

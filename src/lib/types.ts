@@ -1,4 +1,4 @@
-// Enums that were previously in Prisma schema
+// Enums
 export enum TransactionType {
   INCOME = 'INCOME',
   EXPENSE = 'EXPENSE',
@@ -10,15 +10,38 @@ export enum TaskStatus {
   COMPLETED = 'COMPLETED',
 }
 
-// Model types that were previously in Prisma schema
+export enum PropertyType {
+  APARTMENT = 'APARTMENT',
+  VILLA = 'VILLA',
+  STUDIO = 'STUDIO',
+}
+
+export const amenityOptions = [
+    'Wi-Fi',
+    'Pool',
+    'Kitchen',
+    'Free parking',
+    'Air conditioning',
+    'TV',
+    'Balcony'
+] as const;
+
+export type Amenity = typeof amenityOptions[number];
+
+
+// Model types
 export type Property = {
   id: string;
   name: string;
   location: string;
-  description: string | null;
+  notes: string | null;
   userId: string;
   createdAt: Date;
   updatedAt: Date;
+  propertyType: PropertyType;
+  bedrooms: number;
+  bathrooms: number;
+  amenities: Amenity[];
 };
 
 export type Transaction = {

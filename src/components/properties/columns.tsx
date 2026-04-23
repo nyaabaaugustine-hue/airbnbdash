@@ -1,7 +1,7 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-import { ArrowUpDown, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { ArrowUpDown, MoreHorizontal, Pencil, Trash2, BedDouble, Bath } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Property } from '@/lib/types';
+import { Property, PropertyType } from '@/lib/types';
 import {
   Dialog,
   DialogContent,
@@ -22,6 +22,7 @@ import { PropertyForm } from './property-form';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { useData } from '@/contexts/data-context';
+import { Badge } from '../ui/badge';
 
 const ActionsCell = ({ property }: { property: Property }) => {
     const { toast } = useToast();
@@ -70,7 +71,7 @@ const ActionsCell = ({ property }: { property: Property }) => {
             </DropdownMenuItem>
         </DropdownMenuContent>
         </DropdownMenu>
-        <DialogContent>
+        <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
             <DialogTitle>Edit Property</DialogTitle>
             <DialogDescription>
@@ -97,15 +98,37 @@ export const columns: ColumnDef<Property>[] = [
         </Button>
       );
     },
+    cell: ({ row }) => (
+        <div className="font-medium">{row.getValue('name')}</div>
+    )
   },
   {
     accessorKey: 'location',
     header: 'Location',
   },
   {
-    accessorKey: 'createdAt',
-    header: 'Created At',
-    cell: ({ row }) => new Date(row.original.createdAt).toLocaleDateString(),
+    accessorKey: 'propertyType',
+    header: 'Type',
+    cell: ({ row }) => {
+        const type = row.getValue('propertyType') as PropertyType;
+        return <Badge variant="outline">{type.charAt(0) + type.slice(1).toLowerCase()}</Badge>;
+    }
+  },
+  {
+    accessorKey: 'bedrooms',
+    header: 'Specs',
+    cell: ({ row }) => (
+        <div className="flex items-center gap-4 text-muted-foreground">
+            <div className="flex items-center gap-1">
+                <BedDouble className="h-4 w-4" />
+                <span>{row.original.bedrooms}</span>
+            </div>
+            <div className="flex items-center gap-1">
+                <Bath className="h-4 w-4" />
+                 <span>{row.original.bathrooms}</span>
+            </div>
+        </div>
+    )
   },
   {
     id: 'actions',
