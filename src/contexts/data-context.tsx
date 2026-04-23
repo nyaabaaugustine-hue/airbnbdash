@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { mockBookings, mockProperties, mockTasks, mockTransactions } from '@/lib/mock-data';
-import { Property, Transaction, Task } from '@/lib/types';
+import { Property, Transaction, Task, Booking } from '@/lib/types';
 
 type DataContextType = {
   properties: Property[];
@@ -20,29 +20,34 @@ type DataContextType = {
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 // Custom hook for localStorage
-function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T) => void] {
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    if (typeof window === 'undefined') {
-      return initialValue;
-    }
-    try {
-      const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
-    } catch (error) {
-      console.error(error);
-      return initialValue;
-    }
-  });
+function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
+  const [storedValue, setStoredValue] = useState<T>(initialValue);
 
-  const setValue = (value: T) => {
+  useEffect(() => {
+    // This effect runs only on the client, after hydration
+    if (typeof window === 'undefined') {
+        return;
+    }
     try {
-      const valueToStore = value instanceof Function ? value(storedValue) : value;
+        const item = window.localStorage.getItem(key);
+        if (item) {
+            setStoredValue(JSON.parse(item));
+        }
+    } catch (error) {
+        console.log(error);
+    }
+  }, [key]);
+
+  const setValue = (value: T | ((val: T) => T)) => {
+    try {
+      const valueToStore =
+        value instanceof Function ? value(storedValue) : value;
       setStoredValue(valueToStore);
       if (typeof window !== 'undefined') {
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
       }
     } catch (error) {
-      console.error(error);
+      console.log(error);
     }
   };
 
