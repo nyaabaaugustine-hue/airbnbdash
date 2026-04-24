@@ -3,7 +3,7 @@ import { useData } from '@/contexts/data-context';
 import StatCards from '@/components/dashboard/stat-cards';
 import OverviewChart from '@/components/dashboard/overview-chart';
 import PropertyPerformance from '@/components/dashboard/property-performance';
-import RecentTransactions from '@/components/dashboard/recent-transactions';
+import RecentActivity from '@/components/dashboard/recent-activity';
 import ExpenseBreakdownChart from '@/components/dashboard/expense-breakdown-chart';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -11,8 +11,10 @@ import { Suspense, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/auth-context';
 import { format, startOfMonth, endOfMonth, subMonths, differenceInDays } from 'date-fns';
-import { Transaction, Booking, Property, TransactionType } from '@/lib/types';
-import { Clock } from 'lucide-react';
+import { Transaction, Booking, Property, TransactionType, Task } from '@/lib/types';
+import { Clock, Activity } from 'lucide-react';
+import { formatCurrency } from '@/lib/utils';
+
 
 type DateRangeOption = '30d' | '90d' | 'all';
 
@@ -20,6 +22,7 @@ function getDashboardStats(
   transactions: Transaction[], 
   properties: Property[],
   bookings: Booking[],
+  tasks: Task[],
   dateRange: DateRangeOption
 ) {
     const now = new Date();
@@ -39,6 +42,8 @@ function getDashboardStats(
 
     const filteredTransactions = transactions.filter(t => new Date(t.date) >= startDate);
     const filteredBookings = bookings.filter(b => new Date(b.checkIn) >= startDate);
+    const filteredTasks = tasks.filter(t => new Date(t.updatedAt) >= startDate);
+
 
     const totalIncome = filteredTransactions
         .filter((t) => t.type === TransactionType.INCOME)
@@ -123,6 +128,27 @@ function getDashboardStats(
     const adr = occupiedDaysInPeriod > 0 ? totalIncome / occupiedDaysInPeriod : 0;
     const revPar = totalAvailableDays > 0 ? totalIncome / totalAvailableDays : 0;
 
+    const recentActivities = [
+        ...filteredTransactions.map(t => ({
+            id: t.id,
+            type: 'transaction' as const,
+            date: new Date(t.date),
+            text: `${t.type === TransactionType.INCOME ? 'Income' : 'Expense'} of ${formatCurrency(t.amount)} recorded for ${properties.find(p => p.id === t.propertyId)?.name}.`,
+        })),
+        ...filteredBookings.map(b => ({
+            id: b.id,
+            type: 'booking' as const,
+            date: new Date(b.checkIn),
+            text: `Booking for ${b.guestName} at ${properties.find(p => p.id === b.propertyId)?.name} starts.`,
+        })),
+        ...filteredTasks.map(t => ({
+            id: t.id,
+            type: 'task' as const,
+            date: new Date(t.updatedAt),
+            text: `Task '${t.title}' was updated to ${t.status.replace('_', ' ').toLowerCase()}.`,
+        }))
+    ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 15);
+
 
     return {
         totalIncome,
@@ -136,16 +162,17 @@ function getDashboardStats(
         propertyPerformance: propertyPerformance.sort((a, b) => b.netProfit - a.netProfit),
         expenseChartData,
         recentTransactions: filteredTransactions.slice(0, 5),
+        recentActivities,
     };
 }
 
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { transactions, properties, bookings } = useData();
+  const { transactions, properties, bookings, tasks } = useData();
   const [dateRange, setDateRange] = useState<DateRangeOption>('30d');
 
-  const stats = getDashboardStats(transactions, properties, bookings, dateRange);
+  const stats = getDashboardStats(transactions, properties, bookings, tasks, dateRange);
   
   const upcomingCheckIns = bookings
     .filter(booking => new Date(booking.checkIn) >= new Date())
@@ -202,7 +229,13 @@ export default function DashboardPage() {
       </div>
        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
          <Card className="col-span-4">
-            <RecentTransactions transactions={stats.recentTransactions} />
+            <CardHeader>
+                <CardTitle>Property Performance</CardTitle>
+                <CardDescription>Net profit per property for the selected period.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <PropertyPerformance properties={stats.propertyPerformance} />
+            </CardContent>
         </Card>
         <Card className="col-span-4 lg:col-span-3">
           <CardHeader>
@@ -238,6 +271,9 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
        </div>
+        <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-7">
+            <RecentActivity activities={stats.recentActivities} />
+        </div>
     </div>
   );
 }
