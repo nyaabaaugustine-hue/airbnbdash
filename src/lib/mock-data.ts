@@ -1,4 +1,4 @@
-import { Property, Transaction, Task, Booking, TransactionType, TaskStatus, PropertyType, BookingStatus, TaskPriority } from '@/lib/types';
+import { Property, Transaction, Task, Booking, TransactionType, TaskStatus, PropertyType, BookingStatus, TaskPriority, Invoice, InvoiceStatus } from '@/lib/types';
 import { subDays, addDays } from 'date-fns';
 
 export const mockProperties: Property[] = [
@@ -210,4 +210,46 @@ export const mockTasks: Task[] = [
         createdAt: subDays(new Date(), 3),
         updatedAt: subDays(new Date(), 1),
     },
+];
+
+export const mockInvoices: Invoice[] = [
+  {
+    id: 'inv1',
+    invoiceNumber: 'INV-2024-001',
+    propertyId: 'prop1',
+    guestName: 'Alice Johnson',
+    issueDate: subDays(new Date(), 10).toISOString(),
+    dueDate: new Date().toISOString(),
+    status: InvoiceStatus.SENT,
+    items: [
+      { id: 'item1', description: 'Late Checkout Fee', quantity: 1, unitPrice: 50 },
+      { id: 'item2', description: 'Damaged Lamp', quantity: 1, unitPrice: 75 },
+    ],
+    notes: 'Please remit payment at your earliest convenience.'
+  },
+  {
+    id: 'inv2',
+    invoiceNumber: 'INV-2024-002',
+    propertyId: 'prop3',
+    guestName: 'Charlie Brown',
+    issueDate: subDays(new Date(), 35).toISOString(),
+    dueDate: subDays(new Date(), 20).toISOString(),
+    status: InvoiceStatus.PAID,
+    items: [
+      { id: 'item3', description: 'Private Chef Service', quantity: 2, unitPrice: 200 },
+    ],
+    notes: 'Thank you for your business!'
+  },
+  {
+    id: 'inv3',
+    invoiceNumber: 'INV-2024-003',
+    propertyId: 'prop2',
+    guestName: 'Bob Williams',
+    issueDate: subDays(new Date(), 15).toISOString(),
+    dueDate: subDays(new Date(), 5).toISOString(),
+    status: InvoiceStatus.SENT, // This will become OVERDUE
+    items: [
+      { id: 'item4', description: 'Lost Key Replacement', quantity: 1, unitPrice: 100 },
+    ],
+  },
 ];

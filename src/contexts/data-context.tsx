@@ -1,15 +1,16 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { mockBookings, mockProperties, mockTasks, mockTransactions } from '@/lib/mock-data';
-import { Property, Transaction, Task, Booking, BookingWithProperty, TaskStatus } from '@/lib/types';
-import { getBookingStatus } from '@/lib/utils';
+import { mockBookings, mockInvoices, mockProperties, mockTasks, mockTransactions } from '@/lib/mock-data';
+import { Property, Transaction, Task, Booking, BookingWithProperty, TaskStatus, Invoice, InvoiceWithProperty, InvoiceStatus } from '@/lib/types';
+import { getBookingStatus, getInvoiceStatus } from '@/lib/utils';
 
 type DataContextType = {
   properties: Property[];
   transactions: any[]; // Using any to avoid conflict with local type
   tasks: any[];
   bookings: BookingWithProperty[];
+  invoices: InvoiceWithProperty[];
   addProperty: (property: Omit<Property, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
   updateProperty: (id: string, data: Partial<Property>) => void;
   deleteProperty: (id: string) => void;
@@ -20,21 +21,50 @@ type DataContextType = {
   deleteBooking: (id: string) => void;
   addTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
   updateTask: (id: string, data: Partial<Task>) => void;
+  addInvoice: (invoice: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => void;
+  updateInvoice: (id: string, data: Partial<Omit<Invoice, 'id' | 'invoiceNumber'>>) => void;
+  deleteInvoice: (id: string) => void;
 };
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 function useSafeLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
-  const [storedValue, setStoredValue] = useState(initialValue);
   const [isClient, setIsClient] = useState(false);
-
+  
   useEffect(() => {
     setIsClient(true);
   }, []);
 
+  const [storedValue, setStoredValue] = useState(() => {
+    if (typeof window === 'undefined') {
+      return initialValue;
+    }
+    try {
+      const item = window.localStorage.getItem(key);
+      return item ? JSON.parse(item) : initialValue;
+    } catch (error) {
+      console.error(`Error reading localStorage key “${key}”:`, error);
+      return initialValue;
+    }
+  });
+
+  const setValue = useCallback((value: T | ((val: T) => T)) => {
+    if (typeof window === 'undefined') {
+      console.warn(`Tried setting localStorage key “${key}” even though environment is not a client`);
+      return;
+    }
+    try {
+      const valueToStore = value instanceof Function ? value(storedValue) : value;
+      setStoredValue(valueToStore);
+      window.localStorage.setItem(key, JSON.stringify(valueToStore));
+    } catch (error) {
+      console.error(`Error setting localStorage key “${key}”:`, error);
+    }
+  }, [key, storedValue]);
+  
   useEffect(() => {
-    if (isClient) {
-      try {
+    if (isClient && typeof window !== 'undefined') {
+       try {
         const item = window.localStorage.getItem(key);
         if (item) {
           setStoredValue(JSON.parse(item));
@@ -43,37 +73,8 @@ function useSafeLocalStorage<T>(key: string, initialValue: T): [T, (value: T | (
         console.error(`Error reading localStorage key “${key}”:`, error);
       }
     }
-  }, [key, isClient]);
-
-  const setValue = useCallback((value: T | ((val: T) => T)) => {
-    if (!isClient) return;
-    try {
-      const valueToStore = value instanceof Function ? value(storedValue) : value;
-      setStoredValue(valueToStore);
-      window.localStorage.setItem(key, JSON.stringify(valueToStore));
-    } catch (error) {
-      console.error(`Error setting localStorage key “${key}”:`, error);
-    }
-  }, [isClient, key, storedValue]);
-
-  useEffect(() => {
-    if (!isClient) return;
-    
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === key && e.newValue) {
-        try {
-          setStoredValue(JSON.parse(e.newValue));
-        } catch (error) {
-          console.error(`Error parsing storage change for key “${key}”:`, error);
-        }
-      }
-    };
-    
-    window.addEventListener('storage', handleStorageChange);
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-    };
   }, [isClient, key]);
+
 
   return [storedValue, setValue];
 }
@@ -84,6 +85,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [transactions, setTransactions] = useSafeLocalStorage<Transaction[]>('transactions', []);
   const [tasks, setTasks] = useSafeLocalStorage<Task[]>('tasks', []);
   const [bookings, setBookings] = useSafeLocalStorage<Booking[]>('bookings', []);
+  const [invoices, setInvoices] = useSafeLocalStorage<Invoice[]>('invoices', []);
   const [isInitialized, setIsInitialized] = useSafeLocalStorage('db_initialized', false);
 
 
@@ -93,9 +95,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setTransactions(mockTransactions);
       setTasks(mockTasks);
       setBookings(mockBookings);
+      setInvoices(mockInvoices);
       setIsInitialized(true);
     }
-  }, [isInitialized, setProperties, setTransactions, setTasks, setBookings, setIsInitialized]);
+  }, [isInitialized, setProperties, setTransactions, setTasks, setBookings, setInvoices, setIsInitialized]);
 
   const addProperty = (propertyData: Omit<Property, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => {
     const newProperty: Property = {
@@ -171,6 +174,38 @@ export function DataProvider({ children }: { children: ReactNode }) {
       tasks.map((t) => (t.id === id ? { ...t, ...data, updatedAt: new Date() } : t))
     );
   };
+
+  const getNextInvoiceNumber = () => {
+    if (invoices.length === 0) return 'INV-2024-001';
+    const lastInvoiceNumber = invoices
+      .map(i => i.invoiceNumber)
+      .sort()
+      .pop() || 'INV-2024-000';
+    const lastNum = parseInt(lastInvoiceNumber.split('-')[2], 10);
+    const newNum = (lastNum + 1).toString().padStart(3, '0');
+    return `INV-2024-${newNum}`;
+  };
+
+  const addInvoice = (invoiceData: Omit<Invoice, 'id' | 'invoiceNumber' | 'status'>) => {
+    const newInvoice: Invoice = {
+      ...invoiceData,
+      id: crypto.randomUUID(),
+      invoiceNumber: getNextInvoiceNumber(),
+      status: InvoiceStatus.DRAFT,
+      items: invoiceData.items.map(item => ({...item, id: crypto.randomUUID()}))
+    };
+    setInvoices([newInvoice, ...invoices]);
+  };
+
+  const updateInvoice = (id: string, data: Partial<Omit<Invoice, 'id' | 'invoiceNumber'>>) => {
+    setInvoices(
+      invoices.map((i) => (i.id === id ? { ...i, ...data } : i))
+    );
+  };
+
+  const deleteInvoice = (id: string) => {
+    setInvoices(invoices.filter((i) => i.id !== id));
+  };
   
 
   const value = {
@@ -182,6 +217,15 @@ export function DataProvider({ children }: { children: ReactNode }) {
       status: b.status || getBookingStatus(b), // Recalculate status or use stored one
       property: properties.find(p => p.id === b.propertyId)
     })).sort((a,b) => new Date(b.checkIn).getTime() - new Date(a.checkIn).getTime()),
+    invoices: invoices.map(i => {
+      const totalAmount = i.items.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0);
+      return {
+        ...i,
+        totalAmount,
+        status: getInvoiceStatus(i),
+        property: properties.find(p => p.id === i.propertyId)
+      }
+    }).sort((a,b) => new Date(b.issueDate).getTime() - new Date(a.issueDate).getTime()),
     addProperty,
     updateProperty,
     deleteProperty,
@@ -192,6 +236,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
     deleteBooking,
     addTask,
     updateTask,
+    addInvoice,
+    updateInvoice,
+    deleteInvoice,
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

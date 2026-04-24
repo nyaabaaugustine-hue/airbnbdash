@@ -12,6 +12,7 @@ import {
   Moon,
   Sun,
   CalendarDays,
+  Receipt,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/auth-context';
 import { useTheme } from 'next-themes';
@@ -96,6 +97,13 @@ export default function AppHeader() {
             >
               <ClipboardList className="h-5 w-5" />
               Tasks
+            </Link>
+            <Link
+              href="/invoices"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <Receipt className="h-5 w-5" />
+              Invoicing
             </Link>
           </nav>
         </SheetContent>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { DollarSign, Home, Package, FileText, Landmark, ClipboardList, CalendarDays } from 'lucide-react';
+import { DollarSign, Home, Package, FileText, Landmark, ClipboardList, CalendarDays, Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -12,6 +12,7 @@ const navItems = [
   { href: '/transactions', icon: DollarSign, label: 'Transactions' },
   { href: '/reports', icon: FileText, label: 'Reports' },
   { href: '/tasks', icon: ClipboardList, label: 'Tasks' },
+  { href: '/invoices', icon: Receipt, label: 'Invoicing' },
 ];
 
 export default function AppSidebar() {

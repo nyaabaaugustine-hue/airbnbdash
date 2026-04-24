@@ -29,6 +29,13 @@ export enum BookingStatus {
     CANCELED = 'CANCELED',
 }
 
+export enum InvoiceStatus {
+  DRAFT = 'DRAFT',
+  SENT = 'SENT',
+  PAID = 'PAID',
+  OVERDUE = 'OVERDUE',
+}
+
 export const amenityOptions = [
     'Wi-Fi',
     'Pool',
@@ -92,12 +99,33 @@ export type Booking = {
   status: BookingStatus;
 };
 
+export type InvoiceItem = {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+};
+
+export type Invoice = {
+  id: string;
+  invoiceNumber: string;
+  propertyId: string;
+  guestName: string;
+  issueDate: string;
+  dueDate: string;
+  items: InvoiceItem[];
+  status: InvoiceStatus;
+  notes?: string;
+};
+
 // Extended types for client-side use
 export type TransactionWithProperty = Transaction & { property: Property };
 
 export type TaskWithProperty = Task & { property: Property };
 
 export type BookingWithProperty = Booking & { property?: Property };
+
+export type InvoiceWithProperty = Invoice & { property?: Property, totalAmount: number };
 
 export type MonthlyPerformance = {
     month: string;
