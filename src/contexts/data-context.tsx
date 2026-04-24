@@ -25,19 +25,19 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 
 // Custom hook for localStorage
 function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    // This part runs only once on component mount on the client
-    if (typeof window === 'undefined') {
-      return initialValue;
-    }
+  const [storedValue, setStoredValue] = useState<T>(initialValue);
+
+  useEffect(() => {
+    // This effect runs only on the client, after the initial render.
     try {
       const item = window.localStorage.getItem(key);
-      return item ? JSON.parse(item) : initialValue;
+      if (item) {
+        setStoredValue(JSON.parse(item));
+      }
     } catch (error) {
       console.log(error);
-      return initialValue;
     }
-  });
+  }, [key]);
 
   const setValue = (value: T | ((val: T) => T)) => {
     try {
@@ -51,13 +51,16 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
       console.log(error);
     }
   };
-
+  
   useEffect(() => {
-    // This effect ensures that if the localStorage is updated from another tab,
-    // the current tab's state is also updated.
+    // This effect handles changes from other tabs/windows
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === key && e.newValue) {
-        setStoredValue(JSON.parse(e.newValue));
+        try {
+          setStoredValue(JSON.parse(e.newValue));
+        } catch (error) {
+          console.log(error)
+        }
       }
     };
     window.addEventListener('storage', handleStorageChange);
@@ -65,7 +68,6 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
       window.removeEventListener('storage', handleStorageChange);
     };
   }, [key]);
-
 
   return [storedValue, setValue];
 }
