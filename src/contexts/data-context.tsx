@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { mockBookings, mockProperties, mockTasks, mockTransactions } from '@/lib/mock-data';
-import { Property, Transaction, Task, Booking, BookingWithProperty } from '@/lib/types';
+import { Property, Transaction, Task, Booking, BookingWithProperty, TaskStatus } from '@/lib/types';
 import { getBookingStatus } from '@/lib/utils';
 
 type DataContextType = {
@@ -23,12 +23,13 @@ type DataContextType = {
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
-// Custom hook for localStorage
+// Custom hook for localStorage that safely handles SSR
 function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
   const [storedValue, setStoredValue] = useState<T>(initialValue);
 
+  // This effect runs only on the client, after the component has mounted.
+  // It synchronizes the state with localStorage.
   useEffect(() => {
-    // This effect runs only on the client, after the initial render.
     try {
       const item = window.localStorage.getItem(key);
       if (item) {
@@ -41,8 +42,7 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
 
   const setValue = (value: T | ((val: T) => T)) => {
     try {
-      const valueToStore =
-        value instanceof Function ? value(storedValue) : value;
+      const valueToStore = value instanceof Function ? value(storedValue) : value;
       setStoredValue(valueToStore);
       if (typeof window !== 'undefined') {
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
@@ -51,15 +51,15 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val
       console.log(error);
     }
   };
-  
+
+  // This effect listens for storage changes from other tabs.
   useEffect(() => {
-    // This effect handles changes from other tabs/windows
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === key && e.newValue) {
         try {
           setStoredValue(JSON.parse(e.newValue));
         } catch (error) {
-          console.log(error)
+          console.log(error);
         }
       }
     };
