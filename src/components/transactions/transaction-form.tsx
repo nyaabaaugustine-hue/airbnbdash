@@ -34,6 +34,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Property, TransactionType } from '@/lib/types';
 import { DialogClose } from '../ui/dialog';
 import { useData } from '@/contexts/data-context';
+import { useConfetti } from '@/contexts/confetti-context';
 
 const formSchema = z.object({
   type: z.nativeEnum(TransactionType),
@@ -67,6 +68,7 @@ type TransactionFormProps = {
 export function TransactionForm({ properties, onFinished }: TransactionFormProps) {
   const { toast } = useToast();
   const { addTransaction } = useData();
+  const { fire: fireConfetti } = useConfetti();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -89,6 +91,9 @@ export function TransactionForm({ properties, onFinished }: TransactionFormProps
             title: 'Success',
             description: 'Transaction created successfully.',
         });
+        if (values.type === TransactionType.INCOME && values.amount >= 2000) {
+            fireConfetti();
+        }
         if (onFinished) onFinished();
     } catch (error) {
         toast({
