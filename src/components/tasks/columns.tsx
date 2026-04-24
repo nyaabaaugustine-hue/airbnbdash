@@ -9,10 +9,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { TaskWithProperty } from '@/lib/types';
+import { TaskWithProperty, TaskStatus, TaskPriority } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { useData } from '@/contexts/data-context';
-import { TaskStatus } from '@/lib/types';
 import { Checkbox } from '../ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 
@@ -24,6 +23,19 @@ const StatusBadge = ({ status }: { status: TaskStatus }) => {
       return <Badge>In Progress</Badge>;
     case 'COMPLETED':
       return <Badge variant="success">Completed</Badge>;
+    default:
+      return <Badge variant="outline">Unknown</Badge>;
+  }
+};
+
+const PriorityBadge = ({ priority }: { priority: TaskPriority }) => {
+  switch (priority) {
+    case 'HIGH':
+      return <Badge variant="destructive">High</Badge>;
+    case 'MEDIUM':
+      return <Badge>Medium</Badge>;
+    case 'LOW':
+      return <Badge variant="secondary">Low</Badge>;
     default:
       return <Badge variant="outline">Unknown</Badge>;
   }
@@ -101,6 +113,11 @@ export const columns: ColumnDef<TaskWithProperty>[] = [
     accessorKey: 'status',
     header: 'Status',
     cell: ({ row }) => <StatusBadge status={row.original.status} />,
+  },
+  {
+    accessorKey: 'priority',
+    header: 'Priority',
+    cell: ({ row }) => <PriorityBadge priority={row.original.priority} />,
   },
   {
     accessorKey: 'dueDate',

@@ -1,4 +1,4 @@
-import { Property, Transaction, Task, Booking, TransactionType, TaskStatus, PropertyType, BookingStatus } from '@/lib/types';
+import { Property, Transaction, Task, Booking, TransactionType, TaskStatus, PropertyType, BookingStatus, TaskPriority } from '@/lib/types';
 import { subDays, addDays } from 'date-fns';
 
 export const mockProperties: Property[] = [
@@ -169,6 +169,7 @@ export const mockTasks: Task[] = [
         description: 'Full cleaning, change linens, restock supplies.',
         dueDate: addDays(new Date(), 1),
         status: TaskStatus.PENDING,
+        priority: TaskPriority.HIGH,
         userId: 'user1',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -180,6 +181,7 @@ export const mockTasks: Task[] = [
         description: 'Guest reported a minor leak.',
         dueDate: addDays(new Date(), 3),
         status: TaskStatus.PENDING,
+        priority: TaskPriority.MEDIUM,
         userId: 'user1',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -191,6 +193,7 @@ export const mockTasks: Task[] = [
         description: 'Weekly pool cleaning and chemical check.',
         dueDate: addDays(new Date(), 5),
         status: TaskStatus.IN_PROGRESS,
+        priority: TaskPriority.LOW,
         userId: 'user1',
         createdAt: subDays(new Date(), 2),
         updatedAt: subDays(new Date(), 2),
@@ -202,6 +205,7 @@ export const mockTasks: Task[] = [
         description: 'Running low on Nespresso pods.',
         dueDate: addDays(new Date(), 2),
         status: TaskStatus.COMPLETED,
+        priority: TaskPriority.LOW,
         userId: 'user1',
         createdAt: subDays(new Date(), 3),
         updatedAt: subDays(new Date(), 1),

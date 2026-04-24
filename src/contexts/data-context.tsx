@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { mockBookings, mockProperties, mockTasks, mockTransactions } from '@/lib/mock-data';
 import { Property, Transaction, Task, Booking, BookingWithProperty, TaskStatus } from '@/lib/types';
 import { getBookingStatus } from '@/lib/utils';
@@ -18,70 +18,77 @@ type DataContextType = {
   addBooking: (booking: Omit<Booking, 'id'>) => void;
   updateBooking: (id: string, data: Partial<Omit<Booking, 'id'>>) => void;
   deleteBooking: (id: string) => void;
+  addTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => void;
   updateTask: (id: string, data: Partial<Task>) => void;
 };
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
-// Custom hook for localStorage that safely handles SSR
-function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
-  const [storedValue, setStoredValue] = useState<T>(initialValue);
+function useSafeLocalStorage<T>(key: string, initialValue: T): [T, (value: T | ((val: T) => T)) => void] {
+  const [storedValue, setStoredValue] = useState(initialValue);
+  const [isClient, setIsClient] = useState(false);
 
-  // This effect runs only on the client, after the component has mounted.
-  // It synchronizes the state with localStorage.
   useEffect(() => {
-    try {
-      const item = window.localStorage.getItem(key);
-      if (item) {
-        setStoredValue(JSON.parse(item));
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  }, [key]);
+    setIsClient(true);
+  }, []);
 
-  const setValue = (value: T | ((val: T) => T)) => {
+  useEffect(() => {
+    if (isClient) {
+      try {
+        const item = window.localStorage.getItem(key);
+        if (item) {
+          setStoredValue(JSON.parse(item));
+        }
+      } catch (error) {
+        console.error(`Error reading localStorage key “${key}”:`, error);
+      }
+    }
+  }, [key, isClient]);
+
+  const setValue = useCallback((value: T | ((val: T) => T)) => {
+    if (!isClient) return;
     try {
       const valueToStore = value instanceof Function ? value(storedValue) : value;
       setStoredValue(valueToStore);
-      if (typeof window !== 'undefined') {
-        window.localStorage.setItem(key, JSON.stringify(valueToStore));
-      }
+      window.localStorage.setItem(key, JSON.stringify(valueToStore));
     } catch (error) {
-      console.log(error);
+      console.error(`Error setting localStorage key “${key}”:`, error);
     }
-  };
+  }, [isClient, key, storedValue]);
 
-  // This effect listens for storage changes from other tabs.
   useEffect(() => {
+    if (!isClient) return;
+    
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === key && e.newValue) {
         try {
           setStoredValue(JSON.parse(e.newValue));
         } catch (error) {
-          console.log(error);
+          console.error(`Error parsing storage change for key “${key}”:`, error);
         }
       }
     };
+    
     window.addEventListener('storage', handleStorageChange);
     return () => {
       window.removeEventListener('storage', handleStorageChange);
     };
-  }, [key]);
+  }, [isClient, key]);
 
   return [storedValue, setValue];
 }
 
+
 export function DataProvider({ children }: { children: ReactNode }) {
-  const [properties, setProperties] = useLocalStorage<Property[]>('properties', []);
-  const [transactions, setTransactions] = useLocalStorage<Transaction[]>('transactions', []);
-  const [tasks, setTasks] = useLocalStorage<Task[]>('tasks', []);
-  const [bookings, setBookings] = useLocalStorage<Booking[]>('bookings', []);
-  const [isInitialized, setIsInitialized] = useLocalStorage('db_initialized', false);
+  const [properties, setProperties] = useSafeLocalStorage<Property[]>('properties', []);
+  const [transactions, setTransactions] = useSafeLocalStorage<Transaction[]>('transactions', []);
+  const [tasks, setTasks] = useSafeLocalStorage<Task[]>('tasks', []);
+  const [bookings, setBookings] = useSafeLocalStorage<Booking[]>('bookings', []);
+  const [isInitialized, setIsInitialized] = useSafeLocalStorage('db_initialized', false);
 
 
   useEffect(() => {
-    if (!isInitialized) {
+    if (isInitialized === false) {
       setProperties(mockProperties);
       setTransactions(mockTransactions);
       setTasks(mockTasks);
@@ -147,6 +154,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const deleteBooking = (id: string) => {
       setBookings(bookings.filter((b) => b.id !== id));
   };
+
+  const addTask = (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'userId'>) => {
+    const newTask: Task = {
+      ...taskData,
+      id: crypto.randomUUID(),
+      userId: 'mock-user-id',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    setTasks([newTask, ...tasks]);
+  };
   
   const updateTask = (id: string, data: Partial<Task>) => {
     setTasks(
@@ -172,6 +190,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     addBooking,
     updateBooking,
     deleteBooking,
+    addTask,
     updateTask,
   };
 

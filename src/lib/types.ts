@@ -10,6 +10,12 @@ export enum TaskStatus {
   COMPLETED = 'COMPLETED',
 }
 
+export enum TaskPriority {
+  LOW = 'LOW',
+  MEDIUM = 'MEDIUM',
+  HIGH = 'HIGH',
+}
+
 export enum PropertyType {
   APARTMENT = 'APARTMENT',
   VILLA = 'VILLA',
@@ -71,6 +77,7 @@ export type Task = {
   description: string;
   dueDate: Date;
   status: TaskStatus;
+  priority: TaskPriority;
   userId: string;
   createdAt: Date;
   updatedAt: Date;
